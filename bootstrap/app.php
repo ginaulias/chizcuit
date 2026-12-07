@@ -11,6 +11,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Railway (dan hosting lain) memakai proxy di depan container:
+        // TLS berakhir di proxy, lalu diteruskan ke Apache lewat HTTP.
+        // Tanpa ini Laravel mengira request-nya HTTP, lalu membuat
+        // URL/form http:// sehingga Chrome menampilkan peringatan
+        // "Form is not secure" di setiap pindah navigasi.
+        $middleware->trustProxies(at: '*');
+
         // Alias middleware admin: dipakai di routes/web.php sebagai ->middleware('admin')
         // Hanya user yang login DAN role-nya admin yang boleh lewat.
         $middleware->alias([
